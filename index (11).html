@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>UCL WORKSPACE</title>
+<link rel="manifest" href="ucl-v3-manifest.json"><link rel="icon" href="ucl-v3-icon-192.png"><link rel="apple-touch-icon" href="ucl-v3-icon-192.png"><meta name="theme-color" content="#6c3df4">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f2fb;--card:#fff;--tx:#1d1a2e;--mut:#6b6882;--pri:#6c3df4;--pri2:#a24bf0;--ok:#16a34a;--bad:#dc2626;--bd:#e6e2f5}
+@media(prefers-color-scheme:dark){:root{--bg:#13111f;--card:#1e1b30;--tx:#f1eefc;--mut:#a29fba;--bd:#2f2b4a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:0 14px 90px}
+.hero{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:0 0 26px 26px;padding:22px 18px;margin:0 -14px 16px}
+.hero h1{margin:0;font-size:24px;letter-spacing:1px;font-weight:800;background:linear-gradient(180deg,#fff1b8 0%,#ffd24a 45%,#c8901a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}.hero p{margin:4px 0 0;opacity:.85;font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+label{font-size:12px;color:var(--mut);font-weight:600}
+button{font:inherit;border:0;border-radius:11px;padding:10px 14px;cursor:pointer;background:var(--pri);color:#fff;font-weight:600}
+button.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.s{padding:6px 10px;font-size:12px}button.w{width:100%}
+.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;background:none;color:var(--mut)}.seg button.on{background:var(--pri);color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:12px}.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--bd)}
+.t-ok{background:#16a34a22;color:var(--ok)}.t-bad{background:#dc262622;color:var(--bad)}.t-w{background:#f59e0b22;color:#b45309}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1 0 auto;background:none;color:var(--mut);font-size:11px;padding:6px 12px;min-width:68px}nav button.on{color:var(--pri)}nav i{display:block;font-style:normal;font-size:19px}
+.thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--bd)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.stat div{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:14px;padding:12px}.stat b{font-size:20px;display:block}
+.pay{border:2px dashed var(--pri);border-radius:14px;padding:12px;margin:10px 0;text-align:center}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#1d1a2e;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;display:none;max-width:90%}
+a{color:var(--pri)}.chip{display:inline-block;margin:3px 3px 0 0;padding:6px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--bd);font-size:12px;text-decoration:none;color:var(--tx)}.sel{outline:3px solid var(--pri)}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_='https://azgcdenovlfkuvlveikg.supabase.co',KEY='sb_publishable_oM1VkDKoZasnoC82rFCtmw_XTf8upk2';
+const sb=supabase.createClient(URL_,KEY),sb2=supabase.createClient(URL_,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const $=s=>document.querySelector(s),val=i=>(($('#'+i)||{}).value||'').trim(),dg=s=>String(s).replace(/\D/g,'');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=n=>Number(n||0).toLocaleString('fr-FR')+' F',D=d=>new Date(d).toLocaleDateString('fr-FR');
+const PLANS=[{n:'3 jours',d:3,p:3000},{n:'1 semaine',d:7,p:5000},{n:'1 mois',d:30,p:19000}];
+const TOOLS=[['Kling AI','https://klingai.com','Vidéo IA'],['Runway','https://runwayml.com','Vidéo IA'],['Seedance (Dreamina)','https://dreamina.capcut.com','Vidéo IA'],['Luma Dream Machine','https://lumalabs.ai','Vidéo IA'],['Pika','https://pika.art','Vidéo IA'],['PixVerse','https://pixverse.ai','Vidéo IA'],['Higgsfield','https://higgsfield.ai','Vidéo IA'],['Vidu','https://vidu.com','Vidéo IA'],['HeyGen','https://heygen.com','Avatars & voix'],['Synthesia','https://synthesia.io','Avatars & voix'],['Creatify','https://creatify.ai','Avatars & voix'],['Arcads','https://arcads.ai','Avatars & voix'],['Fliki','https://fliki.ai','Avatars & voix'],['CapCut','https://capcut.com','Montage & pub'],['invideo AI','https://invideo.io','Montage & pub'],['Predis.ai','https://predis.ai','Montage & pub'],['Revid.ai','https://revid.ai','Montage & pub'],['OpusClip','https://opus.pro','Montage & pub'],['VEED','https://veed.io','Montage & pub'],['Canva','https://canva.com','Montage & pub']];
+let me=null,role='client',mode='login',tab='',view='',cur=null,curO=null,afterR=null,pickUrl=null,addT=false,sub='payment',pay=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
+const Q=async p=>{const r=await p;if(r.error){toast(r.error.message);return[]}return r.data||[]};
+const shrink=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,900/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(res,'image/jpeg',.75)};i.src=r.result};r.readAsDataURL(f)});
+async function up(f){const b=await shrink(f),p=me.id+'/'+Date.now()+Math.random().toString(36).slice(2,6)+'.jpg';const{error}=await sb.storage.from('images').upload(p,b,{contentType:'image/jpeg'});if(error){toast(error.message);return null}return sb.storage.from('images').getPublicUrl(p).data.publicUrl}
+const hero=(t,p)=>`<div class="hero"><h1>${t}</h1><p>${p||''}</p>${inst()}</div>`;
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;R()});addEventListener('appinstalled',()=>{dp=null;R()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('ucl-sw.js').catch(()=>{});
+const isStd=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function inst(){if(isStd())return'';if(dp)return '<button class="s" style="margin-top:10px;background:linear-gradient(180deg,#ffe58a,#d9a21f);color:#3a2800" onclick="installApp()">⬇ Installer l’application</button>';if(/iphone|ipad/i.test(navigator.userAgent))return '<p style="margin-top:8px;font-size:12px">Pour installer : Partager ⎋ puis « Sur l’écran d’accueil »</p>';return ''}
+async function installApp(){if(!dp)return;dp.prompt();await dp.userChoice;dp=null;R()}
+const nav=a=>`<nav>${a.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><i>${i}</i>${l}</button>`).join('')}</nav>`;
+const go=t=>{tab=t;view='';cur=null;R()};
+async function logout(){await sb.auth.signOut();me=null;tab='';view='';R()}
+async function R(){const a=$('#app');let h;
+try{h=!me?login():me.role==='admin'?await admin():me.role==='worker'?await worker():await client()}catch(e){h=hero('Erreur','')+`<div class="card">${esc(e.message)}</div>`}
+a.innerHTML=h;window.scrollTo(0,0);if(afterR){const f=afterR;afterR=null;f()}}
+async function boot(){
+const tp=new URLSearchParams(location.search).get('tiktok');
+if(tp){history.replaceState(null,'',location.pathname);setTimeout(()=>toast({ok:'TikTok connecté ✅',denied:'Connexion TikTok refusée',expired:'Lien expiré, réessayez',error:'Erreur TikTok, réessayez'}[tp]||'TikTok'),500)}
+const fp=new URLSearchParams(location.search).get('facebook');
+if(fp){history.replaceState(null,'',location.pathname);setTimeout(()=>toast({ok:'Page Facebook connectée ✅',denied:'Connexion Facebook refusée',expired:'Lien expiré, réessayez',nopage:'Aucune Page Facebook trouvée sur ce compte',error:'Erreur Facebook, réessayez'}[fp]||'Facebook'),500)}
+const{data}=await sb.auth.getSession();if(data.session){const{data:p}=await sb.from('profiles').select('*').eq('id',data.session.user.id).single();if(p){me=p;tab=p.role==='admin'?'cl':'home'}}R()}
+/* TIKTOK */
+const API=b=>CALL('tiktok-api',b),APIF=b=>CALL('facebook-api',b);
+async function CALL(fn,b){const{data:{session}}=await sb.auth.getSession();
+const r=await fetch(URL_+'/functions/v1/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify(b)});
+const j=await r.json().catch(()=>({error:'Réponse invalide'}));
+if(!r.ok||typeof j.error==='string')throw new Error(typeof j.error==='string'?j.error:'Erreur '+r.status);return j}
+async function ttAcc(cid){const r=await sb.from('tiktok_accounts').select('display_name,avatar_url').eq('client_id',cid).maybeSingle();return r.data}
+async function ttCard(){const a=await ttAcc(me.id);
+return `<div class="card"><h3>Compte TikTok</h3>`+(a?`<div class="row sp"><span class="row">${a.avatar_url?`<img class="thumb" style="width:40px;height:40px;border-radius:50%" src="${esc(a.avatar_url)}">`:''}<span><b>${esc(a.display_name||'Compte connecté')}</b><div class="mut">Connecté ✅</div></span></span><button class="s g" onclick="ttOff()">Déconnecter</button></div>`:`<p class="mut">Connectez votre compte pour que nous puissions publier vos vidéos commandées.</p><button class="w" onclick="ttOn()">Connecter mon compte TikTok</button>`)+`</div>`}
+async function ttOn(){try{const j=await API({action:'auth_url'});location.href=j.url}catch(e){toast(e.message)}}
+async function ttOff(){if(!confirm('Déconnecter votre compte TikTok ?'))return;try{await API({action:'disconnect'});toast('TikTok déconnecté');R()}catch(e){toast(e.message)}}
+async function ttLoad(){const b=$('#ttbox');if(!b||!curO)return;
+try{const j=await API({action:'creator_info',client_id:curO.client_id}),d=j.data||{};
+if(!d.privacy_level_options)throw new Error((j.error&&j.error.message)||'Infos TikTok indisponibles');
+const L={PUBLIC_TO_EVERYONE:'Tout le monde',MUTUAL_FOLLOW_FRIENDS:'Amis (abonnements mutuels)',FOLLOWER_OF_CREATOR:'Abonnés',SELF_ONLY:'Moi uniquement (privé)'};
+const ck=(id,t,off)=>`<label style="color:var(--tx);display:block;margin-bottom:8px"><input type="checkbox" id="${id}" ${off?'checked disabled':''} style="width:auto;margin:0 8px 0 0">${t}</label>`;
+b.className='';
+b.innerHTML=`<div class="mut" style="margin-bottom:8px">Publication sur @${esc(d.creator_username||'')} (${esc(d.creator_nickname||'')})</div>
+<label>Vidéo (mp4)</label><input type="file" id="tf" accept="video/mp4">
+<label>Légende</label><textarea id="tc" rows="3" maxlength="2200">${esc(curO.product_name)}</textarea>
+<label>Visibilité</label><select id="tv"><option value="">Choisir…</option>${d.privacy_level_options.map(p=>`<option value="${esc(p)}">${esc(L[p]||p)}</option>`).join('')}</select>
+${ck('tcm','Désactiver les commentaires',d.comment_disabled)}${ck('tdu','Désactiver les duos',d.duet_disabled)}${ck('tst','Désactiver les stitchs',d.stitch_disabled)}${ck('tb','Contenu promotionnel de la marque du client',false)}
+<p class="mut">En publiant, vous acceptez la <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/fr" target="_blank" rel="noopener">Music Usage Confirmation</a> de TikTok.</p>
+<button class="w" onclick="pubTT()">Publier sur TikTok</button><div id="tts" class="mut" style="margin-top:8px"></div>`}
+catch(e){b.textContent='TikTok : '+(e.message||e)}}
+async function pubTT(){const f=$('#tf').files[0],pv=val('tv'),o=curO;
+if(!f)return toast('Choisissez une vidéo mp4');if(!pv)return toast('Choisissez la visibilité');
+const st=t=>{const e=$('#tts');if(e)e.textContent=t};
+try{st('Envoi de la vidéo (1/3)…');
+const path=o.id+'/'+Date.now()+'.mp4',u=await sb.storage.from('videos').upload(path,f,{contentType:'video/mp4'});if(u.error)throw u.error;
+st('Transfert vers TikTok (2/3)…');
+const j=await API({action:'publish',order_id:o.id,video_path:path,title:val('tc'),privacy_level:pv,disable_comment:$('#tcm').checked,disable_duet:$('#tdu').checked,disable_stitch:$('#tst').checked,brand_organic:$('#tb').checked});
+const id=j.publish_id;if(!id)throw new Error('Publication non démarrée');
+for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,3000));
+const r=await API({action:'status',client_id:o.client_id,publish_id:id}),d=r.data||{};
+st('Traitement TikTok (3/3) : '+(d.status||'…'));
+if(d.status==='PUBLISH_COMPLETE'){
+const{error}=await sb.from('publications').insert({client_id:o.client_id,order_id:o.id,name:o.product_name,video_url:o.video_url||'',platforms:'TikTok'});if(error)throw error;
+await sb.from('orders').update({status:'done'}).eq('id',o.id);toast('Publié sur TikTok ✅');cur=null;return R()}
+if(d.status==='FAILED')throw new Error('TikTok a refusé : '+(d.fail_reason||'erreur'))}
+st('Toujours en traitement chez TikTok. Vérifiez dans l’application TikTok.')}
+catch(e){st('Erreur : '+(e.message||e))}}
+/* FACEBOOK */
+async function fbAcc(cid){const r=await sb.from('facebook_accounts').select('page_name').eq('client_id',cid).maybeSingle();return r.data}
+async function fbCard(){const a=await fbAcc(me.id);
+return `<div class="card"><h3>Page Facebook</h3>`+(a?`<div class="row sp"><span><b>${esc(a.page_name||'Page connectée')}</b><div class="mut">Connectée ✅</div></span><button class="s g" onclick="fbOff()">Déconnecter</button></div>`:`<p class="mut">Connectez votre Page Facebook pour que nous puissions y publier vos vidéos commandées.</p><button class="w" onclick="fbOn()">Connecter ma Page Facebook</button>`)+`</div>`}
+async function fbOn(){try{const j=await APIF({action:'auth_url'});location.href=j.url}catch(e){toast(e.message)}}
+async function fbOff(){if(!confirm('Déconnecter votre Page Facebook ?'))return;try{await APIF({action:'disconnect'});toast('Facebook déconnecté');R()}catch(e){toast(e.message)}}
+async function pubFB(){const f=$('#ff').files[0],o=curO;if(!f)return toast('Choisissez une vidéo mp4');
+const st=t=>{const e=$('#fbs');if(e)e.textContent=t};
+try{st('Envoi de la vidéo (1/2)…');
+const path=o.id+'/fb-'+Date.now()+'.mp4',u=await sb.storage.from('videos').upload(path,f,{contentType:'video/mp4'});if(u.error)throw u.error;
+st('Publication sur Facebook (2/2)…');
+await APIF({action:'publish',order_id:o.id,video_path:path,description:val('fc')});
+const{error}=await sb.from('publications').insert({client_id:o.client_id,order_id:o.id,name:o.product_name,video_url:o.video_url||'',platforms:'Facebook'});if(error)throw error;
+await sb.from('orders').update({status:'done'}).eq('id',o.id);toast('Publié sur Facebook ✅');cur=null;R()}
+catch(e){st('Erreur : '+(e.message||e))}}
+/* LOGIN */
+function setRole(r){role=r;mode='login';R()}
+function login(){return `<div class="hero" style="text-align:center"><img src="ucl-v3-logo.png" alt="UCL WORKSPACE" style="width:150px;height:150px;border-radius:32px;box-shadow:0 6px 18px rgba(0,0,0,.35)"><p>Vos publicités vidéo, créées et publiées pour vous</p>${inst()}</div>`+
+`<div class="seg">${['admin','worker','client'].map(r=>`<button class="${role===r?'on':''}" onclick="setRole('${r}')">${{admin:'Admin',worker:'Worker',client:'Client'}[r]}</button>`).join('')}</div>`+
+(role==='admin'?`<div class="card"><label>Mot de passe administrateur</label><input id="p" type="password"><button class="w" onclick="doLogin()">Accéder au tableau de bord</button></div>`:
+role==='client'&&mode==='reg'?`<div class="card"><h2>Créer mon compte</h2><label>Nom complet</label><input id="n"><label>Date de naissance</label><input id="b" type="date"><label>Numéro WhatsApp</label><input id="ph" type="tel"><label>Compte TikTok</label><input id="tt" placeholder="@moncompte"><label>Compte Facebook</label><input id="fb"><label>Nom de la boutique</label><input id="sh"><label>Description des produits</label><textarea id="ds" rows="3"></textarea><label>Mot de passe (6 caractères minimum)</label><input id="p" type="password"><button class="w" onclick="reg()">Créer mon compte (7 jours gratuits)</button><p class="mut" style="text-align:center"><a href="#" onclick="mode='login';R();return false">J’ai déjà un compte</a></p></div>`:
+`<div class="card"><h2>Connexion ${role==='worker'?'travailleur':'client'}</h2><label>Numéro</label><input id="ph" type="tel"><label>Mot de passe</label><input id="p" type="password"><button class="w" onclick="doLogin()">Se connecter</button>${role==='client'?`<p class="mut" style="text-align:center">Pas de compte ? <a href="#" onclick="mode='reg';R();return false">Inscrivez-vous</a></p>`:''}</div>`)}
+async function reg(){const ph=dg(val('ph')),pw=val('p');if(!val('n')||ph.length<6||!val('sh'))return toast('Nom, numéro et boutique requis');if(pw.length<6)return toast('Mot de passe : 6 caractères minimum');
+const{error}=await sb.auth.signUp({email:ph+'@ucl.app',password:pw,options:{data:{name:val('n'),birth:val('b'),tiktok:val('tt'),facebook:val('fb'),shop:val('sh'),descr:val('ds')}}});
+if(error)return toast(error.message.includes('registered')?'Ce numéro existe déjà':error.message);
+await doLogin(ph,pw)}
+async function doLogin(ph0,pw0){const pw=pw0||val('p'),email=role==='admin'?'admin@ucl.app':dg(ph0||val('ph'))+'@ucl.app';
+const{data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error)return toast('Numéro ou mot de passe incorrect');
+const{data:p,error:pe}=await sb.from('profiles').select('*').eq('id',data.user.id).single();
+if(pe){await sb.auth.signOut();return toast('Erreur profil : '+pe.message)}
+if(!p||(role!==p.role)){await sb.auth.signOut();return toast('Ce compte est un compte « '+(p&&p.role)+' », pas « '+role+' »')}
+if(p.role==='worker'&&p.blocked){await sb.auth.signOut();return toast('Compte bloqué')}
+me=p;tab=p.role==='admin'?'cl':'home';view='';R()}
+/* COMMUN */
+const ST={new:'Nouvelle',doing:'En cours',ready:'Prête',done:'Publiée'};
+const oRow=o=>`<div class="card row"><img class="thumb" src="${esc(o.image_url)}"><div style="flex:1"><b>${esc(o.product_name)}</b> <span class="mut">${esc(o.price)} F</span><div class="mut">${esc((o.client||{}).shop||'')} · ${o.per_day} pub/jour · ${D(o.created_at)}</div></div><span class="tag ${o.status==='done'?'t-ok':o.status==='new'?'t-w':''}">${ST[o.status]}</span></div>`;
+const OSEL='*,client:profiles!client_id(shop,name,tiktok,facebook,descr)';
+async function toolsCard(){const db=await Q(sb.from('tools').select('*'));const all=TOOLS.concat(db.map(t=>[t.name,t.url,'Mes outils',t.id]));
+return `<div class="card"><div class="row sp"><h3>Outils de création IA</h3><button class="s" onclick="addT=!addT;R()">＋ Ajouter plus</button></div>${addT?`<div class="card" style="background:var(--bg)"><label>Nom de l’outil</label><input id="tn"><label>Lien du site</label><input id="tu" placeholder="https://..."><button class="w" onclick="addTool()">Enregistrer l’outil</button></div>`:''}${['Vidéo IA','Avatars & voix','Montage & pub','Mes outils'].map(c=>{const l=all.filter(t=>t[2]===c);return l.length?`<div class="mut" style="margin-top:8px">${c}</div>${l.map(t=>`<a class="chip" target="_blank" rel="noopener" href="${esc(t[1])}">${esc(t[0])} ↗</a>${t[3]&&me.role==='admin'?`<a href="#" onclick="delTool('${t[3]}');return false" style="color:var(--bad);text-decoration:none">✕</a>`:''}`).join('')}`:''}).join('')}</div>`}
+async function addTool(){let n=val('tn'),u=val('tu');if(!n||!u)return toast('Nom et lien requis');if(!/^https?:\/\//.test(u))u='https://'+u;const{error}=await sb.from('tools').insert({name:n,url:u});if(error)return toast(error.message);addT=false;R()}
+async function delTool(i){await sb.from('tools').delete().eq('id',i);R()}
+async function atelier(){
+if(cur){const[o]=await Q(sb.from('orders').select(OSEL).eq('id',cur));const c=o.client||{};
+return `<div class="card"><button class="s g" onclick="cur=null;R()">← Retour</button><h2>${esc(o.product_name)}</h2><div class="row"><img class="thumb" style="width:90px;height:90px" src="${esc(o.image_url)}"><div>Prix : ${esc(o.price)} F<br>${o.per_day} publication(s)/jour<br><span class="mut">${esc(c.shop)}<br>${esc(c.descr)}</span></div></div></div>`+await toolsCard()+`<div class="card"><h3>Vidéo terminée</h3><label>Lien de la vidéo (Drive, etc.)</label><input id="vl" value="${esc(o.video_url||'')}" placeholder="https://..."><button class="ok w" onclick="ready('${o.id}')">Marquer comme prête</button></div>`}
+const l=await Q(sb.from('orders').select(OSEL).or(`status.eq.new,and(status.eq.doing,worker_id.eq.${me.id})`).order('created_at'));
+return await toolsCard()+`<h2>Commandes à traiter</h2>`+(l.map(o=>`<div onclick="takeO('${o.id}','${o.status}')" style="cursor:pointer">${oRow(o)}</div>`).join('')||'<p class="mut">Aucune commande à traiter.</p>')}
+async function takeO(i,s){if(s==='new'){const{error}=await sb.from('orders').update({status:'doing',worker_id:me.id}).eq('id',i);if(error)return toast(error.message)}cur=i;R()}
+async function ready(i){const{error}=await sb.from('orders').update({video_url:val('vl'),status:'ready'}).eq('id',i);if(error)return toast(error.message);toast('Vidéo prête pour publication');cur=null;R()}
+const done=async w=>(await Q(sb.from('orders').select('id').eq('worker_id',w).in('status',['ready','done']))).length;
+const paid=async w=>(await Q(sb.from('messages').select('amount').eq('from_id',w).eq('kind','withdraw').eq('status','ok'))).reduce((a,m)=>a+Number(m.amount),0);
+/* CLIENT */
+async function client(){const c=me;
+if(c.blocked)return hero('Compte bloqué','')+`<div class="card">Votre compte a été bloqué par l’administrateur.<br><br><button onclick="logout()">Déconnexion</button></div>`;
+const exp=new Date(c.expires_at);if(Date.now()>exp||view==='sub')return await subs(exp);
+if(view==='payf')return payForm();
+const left=Math.max(0,Math.ceil((exp-Date.now())/864e5));
+const head=hero('Bonjour '+esc((c.name||'').split(' ')[0]),esc(c.shop))+`<div class="row sp card"><span><b>${left}</b> jour(s) restant(s)</span><span class="row"><button class="s g" onclick="view='sub';R()">Abonnement</button><button class="s g" onclick="logout()">Quitter</button></span></div>`;
+const n=[['home','🏠','Home'],['pubs','🎬','Mes publications'],['rep','🖼️','Répertoire']];
+if(tab==='home'){const rep=await Q(sb.from('repertoire').select('*'));
+return head+await ttCard()+await fbCard()+`<div class="card"><h2>Nouvelle commande</h2><label>Photo du produit</label><input type="file" id="f" accept="image/*" onchange="pickUrl=null">${rep.length?`<div class="mut">Ou choisir dans le répertoire :</div><div class="grid" style="margin:6px 0 10px">${rep.map(r=>`<img src="${esc(r.image_url)}" onclick="pickUrl='${esc(r.image_url)}';document.querySelectorAll('.grid img').forEach(e=>e.classList.toggle('sel',e===this))">`).join('')}</div>`:''}<label>Nom du produit</label><input id="pn"><label>Prix (F)</label><input id="pp" type="number"><label>Publications par jour</label><input id="pd" type="number" min="1" value="1"><button class="w" onclick="order()">Soumettre la commande</button></div>`+nav(n)}
+if(tab==='pubs'){const o=(await Q(sb.from('orders').select('*').neq('status','done').order('created_at',{ascending:false}))),p=await Q(sb.from('publications').select('*').order('created_at',{ascending:false}));
+return head+`<h2>Mes publications</h2>`+(o.length?`<div class="card"><h3>En cours</h3>${o.map(x=>`<div class="row"><img class="thumb" src="${esc(x.image_url)}"><div><b>${esc(x.product_name)}</b><div class="mut">${x.status==='new'?'En attente':'En création'} · ${x.per_day}/jour</div></div></div>`).join('')}</div>`:'')+(p.map(x=>`<div class="card"><b>${esc(x.name)}</b><div class="mut">Publié le ${D(x.created_at)} sur ${esc(x.platforms)}</div>${/^https?:\/\//.test(x.video_url||'')?`<a href="${esc(x.video_url)}" target="_blank" rel="noopener">▶ Voir la vidéo</a>`:''}</div>`).join('')||'<p class="mut">Aucune publication pour le moment.</p>')+nav(n)}
+const rep=await Q(sb.from('repertoire').select('*').order('created_at',{ascending:false}));
+return head+`<div class="card"><h2>Mon répertoire</h2><input type="file" accept="image/*" multiple onchange="addRep(this.files)"><div class="grid">${rep.map(r=>`<div><img src="${esc(r.image_url)}"><button class="s bad w" onclick="delRep('${r.id}')">Supprimer</button></div>`).join('')||'<span class="mut">Ajoutez les photos de vos produits.</span>'}</div></div>`+nav(n)}
+async function addRep(fs){toast('Envoi…');for(const f of fs){const u=await up(f);if(u)await sb.from('repertoire').insert({image_url:u})}R()}
+async function delRep(i){await sb.from('repertoire').delete().eq('id',i);R()}
+async function order(){const f=$('#f').files[0],name=val('pn');if(!name)return toast('Indiquez le nom du produit');
+toast('Envoi…');const u=f?await up(f):pickUrl;if(!u)return toast('Ajoutez la photo du produit');
+const{error}=await sb.from('orders').insert({client_id:me.id,product_name:name,price:val('pp')||0,per_day:val('pd')||1,image_url:u});
+if(error)return toast(error.message);toast('Commande envoyée ✅');tab='pubs';R()}
+async function subs(exp){const m=await Q(sb.from('messages').select('*').eq('kind','payment').order('created_at',{ascending:false}));
+return hero('Abonnement','Choisissez une offre pour continuer')+`<div class="card">${Date.now()>exp?'<p><b>Votre période est terminée.</b> Vous ne pouvez plus soumettre de commandes.</p>':''}${PLANS.map((p,i)=>`<label class="row sp card" style="margin:6px 0;color:var(--tx);font-size:15px"><span><input type="radio" name="pl" value="${i}" ${i===1?'checked':''} style="width:auto;margin:0 8px 0 0">${p.n}</span><b>${F(p.p)}</b></label>`).join('')}<div class="pay"><b>Envoyez l’argent sur :</b><br>T-Money : <b>93 19 20 43</b><br>Moov : <b>99 13 14 10</b></div><p style="text-align:center"><a href="#" onclick="pay=PLANS[(document.querySelector('input[name=pl]:checked')||{value:1}).value];view='payf';R();return false">Envoyer un message de confirmation de paiement à l’admin</a></p>${Date.now()<=exp?'<button class="g w" onclick="view=\'\';R()">Retour</button>':''}<button class="g w" style="margin-top:8px" onclick="logout()">Déconnexion</button></div>`+(m.length?`<h2>Mes messages</h2>${m.map(x=>`<div class="card row sp"><span>${esc(x.plan_name)} · ${D(x.created_at)}</span><span class="tag ${x.status==='ok'?'t-ok':x.status==='no'?'t-bad':'t-w'}">${{ok:'Confirmé',no:'Refusé',pending:'En attente'}[x.status]}</span></div>`).join('')}`:'')}
+function payForm(){return hero('Confirmation de paiement','Offre : '+pay.n+' · '+F(pay.p))+`<div class="card"><label>Capture d’écran du message de confirmation</label><input type="file" id="sc" accept="image/*"><label>Titulaire du compte</label><input id="ho"><label>Votre photo (facultatif)</label><input type="file" id="ph2" accept="image/*"><button class="w" onclick="sendPay()">Envoyer</button><button class="g w" style="margin-top:8px" onclick="view='sub';R()">Annuler</button></div>`}
+async function sendPay(){const f=$('#sc').files[0],ho=val('ho');if(!f||!ho)return toast('Capture et titulaire requis');toast('Envoi…');
+const s=await up(f);if(!s)return;const p=$('#ph2').files[0],ph=p?await up(p):null;
+const{error}=await sb.from('messages').insert({kind:'payment',plan_name:pay.n,plan_days:pay.d,amount:pay.p,holder:ho,screenshot_url:s,photo_url:ph});
+if(error)return toast(error.message);toast('Envoyé, en attente de confirmation');view='sub';R()}
+/* WORKER */
+async function worker(){const w=me,n=[['home','🏠','Home'],['at','🛠️','Atelier'],['ms','✉️','Messages']];
+const head=hero('Espace travailleur',esc(w.name))+`<div class="row sp card"><span class="mut">${esc(w.phone)}</span><button class="s g" onclick="logout()">Quitter</button></div>`;
+if(tab==='home'){const d=await done(w.id),pd=await paid(w.id),o=await Q(sb.from('orders').select(OSEL).eq('worker_id',w.id).order('created_at',{ascending:false}));
+return head+`<div class="stat"><div><b>${d}</b>commandes réalisées</div><div><b>${F(d*100)}</b>chiffre d’affaires</div></div><div class="card">Solde disponible : <b>${F(d*100-pd)}</b><div class="mut">100 F par commande traitée</div></div><h2>Mon travail</h2>${o.map(oRow).join('')||'<p class="mut">Aucune commande traitée.</p>'}`+nav(n)}
+if(tab==='at')return head+await atelier()+nav(n);
+const m=await Q(sb.from('messages').select('*').eq('kind','withdraw').order('created_at',{ascending:false}));
+return head+`<div class="card"><h2>Demande de retrait</h2><label>Montant (F)</label><input id="am" type="number"><button class="w" onclick="wd()">Envoyer à l’admin</button></div>`+m.map(x=>`<div class="card row sp"><span>${F(x.amount)} · ${D(x.created_at)}</span><span class="tag ${x.status==='ok'?'t-ok':x.status==='no'?'t-bad':'t-w'}">${{ok:'Payé',no:'Refusé',pending:'En attente'}[x.status]}</span></div>`).join('')+nav(n)}
+async function wd(){const a=+val('am'),bal=(await done(me.id))*100-await paid(me.id);if(!a||a>bal)return toast('Montant invalide');const{error}=await sb.from('messages').insert({kind:'withdraw',amount:a});if(error)return toast(error.message);toast('Demande envoyée');R()}
+/* ADMIN */
+async function admin(){
+const n=[['cl','👥','Clients'],['wk','🧑‍🔧','Équipe'],['or','📦','Commandes'],['at','🛠️','Atelier'],['pb','🚀','Publisher'],['rp','📊','Rapports'],['ms','✉️','Messages'],['tx','💰','Transactions']];
+const head=hero('Tableau de bord Admin','UCL WORKSPACE')+`<button class="s g" style="margin-bottom:10px" onclick="logout()">Déconnexion</button>`;let b='';
+if(tab==='cl'){const c=await Q(sb.from('profiles').select('*').eq('role','client').order('created_at',{ascending:false})),o=await Q(sb.from('orders').select('client_id'));
+b=`<div class="stat"><div><b>${c.length}</b>clients</div><div><b>${o.length}</b>commandes</div></div><h2>Liste des clients</h2>`+(c.map(x=>{const ok=!x.blocked&&Date.now()<new Date(x.expires_at);return `<div class="card"><div class="row sp"><b>${esc(x.name)}</b><span class="tag ${ok?'t-ok':'t-bad'}">${x.blocked?'Bloqué':ok?'Actif':'Expiré'}</span></div><div class="mut">${esc(x.shop)} · ${esc(x.phone)} · ${o.filter(z=>z.client_id===x.id).length} commande(s) · expire le ${D(x.expires_at)}</div><div class="row" style="margin-top:8px"><button class="s ok" onclick="act('${x.id}','on')">Activer</button><button class="s bad" onclick="act('${x.id}','off')">Bloquer</button><button class="s g" onclick="act('${x.id}','pw')">Réinitialiser mot de passe</button></div></div>`}).join('')||'<p class="mut">Aucun client.</p>')}
+if(tab==='wk'){const w=await Q(sb.from('profiles').select('*').eq('role','worker'));let h='';for(const x of w)h+=`<div class="card"><div class="row sp"><b>${esc(x.name)}</b><span class="tag ${x.blocked?'t-bad':'t-ok'}">${x.blocked?'Bloqué':'Actif'}</span></div><div class="mut">${esc(x.phone)} · ${await done(x.id)} commandes</div><div class="row" style="margin-top:8px"><button class="s ok" onclick="act('${x.id}','on')">Activer</button><button class="s bad" onclick="act('${x.id}','off')">Bloquer</button><button class="s g" onclick="act('${x.id}','pw')">Réinitialiser mot de passe</button></div></div>`;
+b=`<div class="card"><h2>Ajouter un travailleur</h2><label>Nom</label><input id="wn"><label>Numéro</label><input id="wp" type="tel"><label>Mot de passe (6 caractères min.)</label><input id="wpw"><button class="w" onclick="addW()">Enregistrer</button></div><h2>Liste des travailleurs</h2>`+h}
+if(tab==='or')b=`<h2>Toutes les commandes</h2>`+((await Q(sb.from('orders').select(OSEL).order('created_at',{ascending:false}))).map(oRow).join('')||'<p class="mut">Aucune commande.</p>');
+if(tab==='at')b=await atelier();
+if(tab==='pb')b=await publisher();
+if(tab==='rp'){const w=await Q(sb.from('profiles').select('*').eq('role','worker')),o=await Q(sb.from('orders').select('worker_id').in('status',['ready','done']).not('worker_id','is',null));
+b=`<h2>Comptes rendus</h2>`+(w.map(x=>{const k=o.filter(z=>z.worker_id===x.id).length;return `<div class="card row sp"><b>${esc(x.name)}</b><span>${k} cmd · ${F(k*100)}</span></div>`}).join('')||'<p class="mut">Aucun travailleur.</p>')+`<div class="card"><b>Total :</b> ${o.length} commandes · ${F(o.length*100)}</div><div class="card"><label>Nouveau mot de passe admin (6 caractères min.)</label><input id="np" type="password"><button class="w" onclick="chPw()">Modifier</button></div>`}
+if(tab==='ms'){const m=await Q(sb.from('messages').select('*,p:profiles(name,phone)').eq('kind',sub).order('created_at',{ascending:false}));
+b=`<div class="seg"><button class="${sub==='payment'?'on':''}" onclick="sub='payment';R()">Clients</button><button class="${sub==='withdraw'?'on':''}" onclick="sub='withdraw';R()">Travailleurs</button></div>`+(m.map(x=>{const t=`<span class="tag ${x.status==='ok'?'t-ok':x.status==='no'?'t-bad':'t-w'}">${{ok:'Traité',no:'Refusé',pending:'En attente'}[x.status]}</span>`;
+return sub==='payment'?`<div class="card"><div class="row sp"><b>${esc((x.p||{}).name)}</b>${t}</div><div class="mut">${esc((x.p||{}).phone)} · ${esc(x.plan_name)} (${F(x.amount)}) · titulaire : ${esc(x.holder)} · ${D(x.created_at)}</div><a href="${esc(x.screenshot_url)}" target="_blank" rel="noopener"><img src="${esc(x.screenshot_url)}" style="width:100%;border-radius:10px;margin:8px 0"></a>${x.photo_url?`<img src="${esc(x.photo_url)}" class="thumb">`:''}${x.status==='pending'?`<div class="row"><button class="ok" onclick="conf('${x.id}')">Confirmer et activer</button><button class="bad" onclick="rej('${x.id}')">Refuser</button></div>`:''}</div>`:
+`<div class="card"><div class="row sp"><b>${esc((x.p||{}).name)}</b>${t}</div>Retrait demandé : <b>${F(x.amount)}</b> · ${D(x.created_at)}${x.status==='pending'?`<div class="row" style="margin-top:8px"><button class="ok s" onclick="payW('${x.id}')">Marquer payé</button><button class="bad s" onclick="rej('${x.id}')">Refuser</button></div>`:''}</div>`}).join('')||'<p class="mut">Aucun message.</p>')}
+if(tab==='tx'){const t=await Q(sb.from('transactions').select('*').order('created_at',{ascending:false}));
+b=`<h2>Mes transactions</h2><div class="card">Solde net : <b>${F(t.reduce((a,x)=>a+Number(x.amount),0))}</b></div>`+(t.map(x=>`<div class="card row sp"><span>${esc(x.label)}<div class="mut">${D(x.created_at)}</div></span><b style="color:${x.amount<0?'var(--bad)':'var(--ok)'}">${x.amount>0?'+':''}${F(x.amount)}</b></div>`).join('')||'<p class="mut">Aucune transaction.</p>')}
+return head+b+nav(n)}
+async function act(i,a){let r;if(a==='pw'){r=await sb.rpc('admin_reset_password',{uid:i,pw:'123456'});if(!r.error)toast('Nouveau mot de passe : 123456')}
+else{const u={blocked:a==='off'};if(a==='on')u.expires_at=new Date(Math.max(Date.now()+864e5,0)).toISOString();r=await sb.from('profiles').update(a==='on'?{blocked:false}:u).eq('id',i);
+if(a==='on'){const[p]=await Q(sb.from('profiles').select('expires_at').eq('id',i));if(p&&new Date(p.expires_at)<Date.now())await sb.from('profiles').update({expires_at:u.expires_at}).eq('id',i)}}
+if(r.error)toast(r.error.message);R()}
+async function addW(){const n=val('wn'),ph=dg(val('wp')),pw=val('wpw');if(!n||ph.length<6||pw.length<6)return toast('Nom, numéro et mot de passe (6 min.) requis');
+const{data,error}=await sb2.auth.signUp({email:ph+'@ucl.app',password:pw,options:{data:{name:n}}});if(error)return toast(error.message);
+const{error:e2}=await sb.from('profiles').update({role:'worker',name:n}).eq('id',data.user.id);if(e2)return toast(e2.message);toast('Travailleur ajouté');R()}
+async function chPw(){const p=val('np');if(p.length<6)return toast('6 caractères minimum');const{error}=await sb.auth.updateUser({password:p});toast(error?error.message:'Mot de passe modifié')}
+async function conf(i){const[m]=await Q(sb.from('messages').select('*,p:profiles(id,name,expires_at)').eq('id',i));
+const e=new Date(Math.max(Date.now(),new Date(m.p.expires_at))+m.plan_days*864e5).toISOString();
+const a=await sb.from('profiles').update({expires_at:e,blocked:false}).eq('id',m.p.id);if(a.error)return toast(a.error.message);
+await sb.from('messages').update({status:'ok'}).eq('id',i);await sb.from('transactions').insert({label:'Abonnement '+m.plan_name+' – '+m.p.name,amount:m.amount});
+toast('Compte activé jusqu’au '+D(e));R()}
+async function rej(i){await sb.from('messages').update({status:'no'}).eq('id',i);R()}
+async function payW(i){const[m]=await Q(sb.from('messages').select('*,p:profiles(name)').eq('id',i));await sb.from('messages').update({status:'ok'}).eq('id',i);await sb.from('transactions').insert({label:'Retrait – '+m.p.name,amount:-m.amount});R()}
+async function publisher(){
+if(cur){const[o]=await Q(sb.from('orders').select(OSEL).eq('id',cur)),c=o.client||{};curO=o;const a=await ttAcc(o.client_id),fa=await fbAcc(o.client_id);let tt;
+if(a){afterR=ttLoad;tt=`<div class="card"><h3>Publication automatique TikTok</h3><div class="row" style="margin-bottom:8px">${a.avatar_url?`<img class="thumb" style="width:36px;height:36px;border-radius:50%" src="${esc(a.avatar_url)}">`:''}<b>${esc(a.display_name||'Compte connecté')}</b></div><div id="ttbox" class="mut">Chargement des options TikTok…</div></div>`}
+else tt=`<div class="card"><h3>TikTok</h3><p class="mut">Ce client n’a pas encore connecté son compte TikTok. Il doit appuyer sur « Connecter mon compte TikTok » dans son application.</p></div>`;
+const fb=fa?`<div class="card"><h3>Publication automatique Facebook</h3><div class="mut" style="margin-bottom:8px">Page : <b>${esc(fa.page_name||'')}</b></div><label>Vidéo (mp4)</label><input type="file" id="ff" accept="video/mp4"><label>Texte de la publication</label><textarea id="fc" rows="3" maxlength="2000">${esc(o.product_name)}</textarea><button class="w" onclick="pubFB()">Publier sur Facebook</button><div id="fbs" class="mut" style="margin-top:8px"></div></div>`:`<div class="card"><h3>Facebook</h3><p class="mut">Ce client n’a pas encore connecté sa Page Facebook.</p></div>`;
+return `<div class="card"><button class="s g" onclick="cur=null;R()">← Retour</button><h2>Publisher · ${esc(o.product_name)}</h2></div>`+tt+fb+`<div class="card"><h3>Publication manuelle</h3><label>Vidéo</label><input id="pv" value="${esc(o.video_url||'')}"><div class="row sp"><label style="color:var(--tx)"><input type="checkbox" id="pt" checked style="width:auto"> TikTok : ${esc(c.tiktok)}</label><a class="chip" target="_blank" rel="noopener" href="https://www.tiktok.com/login">Se connecter</a></div><div class="row sp"><label style="color:var(--tx)"><input type="checkbox" id="pf" checked style="width:auto"> Facebook : ${esc(c.facebook)}</label><a class="chip" target="_blank" rel="noopener" href="https://www.facebook.com/login">Se connecter</a></div><button class="w" onclick="pubNow('${o.id}','${o.client_id}','${esc(o.product_name).replace(/'/g,'’')}')">Publish now</button><p class="mut">« Publish now » enregistre la publication chez le client sans publier automatiquement. Utilisez-le si le client n’a pas connecté son compte.</p></div>`}
+const rd=await Q(sb.from('orders').select(OSEL).eq('status','ready'));
+return `<h2>Publisher</h2>`+(rd.map(o=>`<div onclick="cur='${o.id}';R()" style="cursor:pointer">${oRow(o)}</div>`).join('')||'<p class="mut">Aucune vidéo prête à publier.</p>')}
+async function pubNow(i,cid,name){const pf=[$('#pt').checked&&'TikTok',$('#pf').checked&&'Facebook'].filter(Boolean).join(' + ');if(!pf)return toast('Choisissez un compte');
+const{error}=await sb.from('publications').insert({client_id:cid,order_id:i,name,video_url:val('pv'),platforms:pf});if(error)return toast(error.message);
+await sb.from('orders').update({status:'done',video_url:val('pv')}).eq('id',i);toast('Publié ✅');cur=null;R()}
+boot();
+</script></body></html>
