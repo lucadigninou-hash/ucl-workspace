@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Boutique · UCL MARKET PLACE</title><link rel="icon" href="ucl-v3-icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14243d">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#14213a;--mut:#667089;--pri:#1b3a6b;--gold:#c8901a;--ok:#16a34a;--bad:#dc2626;--bd:#e0e5f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1628;--card:#17233d;--tx:#eef2fb;--mut:#9aa6c2;--pri:#3d67b5;--bd:#28365a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+#app{max-width:620px;margin:0 auto;padding:0 14px 90px}
+.hero{background:linear-gradient(135deg,#14243d,#1f3b66);color:#fff;border-radius:0 0 26px 26px;padding:20px 18px;margin:0 -14px 16px}
+.hero h1{margin:0;font-size:23px;font-weight:800;background:linear-gradient(180deg,#fff1b8,#ffd24a 50%,#c8901a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}.hero p{margin:4px 0 0;opacity:.85;font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+label{font-size:12px;color:var(--mut);font-weight:600}
+button,.btn{font:inherit;border:0;border-radius:11px;padding:10px 14px;cursor:pointer;background:var(--pri);color:#fff;font-weight:600;text-decoration:none;display:inline-block;text-align:center}
+button.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.gold{background:var(--gold)}button.s{padding:6px 10px;font-size:12px}.w{width:100%;display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:12px}.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--bd)}
+.t-ok{background:#16a34a22;color:var(--ok)}.t-bad{background:#dc262622;color:var(--bad)}.t-w{background:#f59e0b22;color:#b45309}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1 0 auto;background:none;color:var(--mut);font-size:11px;padding:6px 12px;min-width:68px}nav button.on{color:var(--gold)}nav i{display:block;font-style:normal;font-size:19px}
+.pgrid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:560px){.pgrid{grid-template-columns:1fr 1fr}}
+.pc{display:block;background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;color:var(--tx);text-decoration:none}
+.pc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--bd)}.pc .b{padding:12px}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:13px}
+.main{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--bd)}.th{width:60px;height:60px;object-fit:cover;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--bd)}
+.cat{display:block;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;color:var(--tx);text-decoration:none}
+.price{font-weight:800;color:var(--gold)}
+.pay{border:2px dashed var(--gold);border-radius:14px;padding:12px;margin:10px 0}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#14243d;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;display:none;max-width:90%}
+a{color:var(--pri)}.opt{border:2px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;background:var(--card)}
+.slide{overflow:hidden;border-radius:14px;margin:0 0 14px}.track{display:flex;width:max-content;animation:defile linear infinite}.track:hover,.track:active{animation-play-state:paused}
+.track a{display:block;position:relative;margin-right:10px;color:#fff;text-decoration:none}.track img{height:170px;width:170px;object-fit:cover;border-radius:14px;display:block}.track.promo img{width:auto}
+.track span{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(0,0,0,.68);border-radius:9px;padding:4px 8px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes defile{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.slide{overflow-x:auto}.track{animation:none}}
+body{background:color-mix(in srgb,#ea580c 8%,var(--bg))}.hero{background:linear-gradient(135deg,#7c2d92,#c2410c)}
+.pc{border:2px solid color-mix(in srgb,#ea580c 45%,var(--card))}.card{border-top:4px solid #c2410c}
+.pgrid .cat{border:2px solid #7c3aed;border-left-width:9px;background:color-mix(in srgb,#7c3aed 13%,var(--card))}.pgrid .cat:nth-child(3n+2){border-color:#059669;background:color-mix(in srgb,#059669 13%,var(--card))}.pgrid .cat:nth-child(3n){border-color:#db2777;background:color-mix(in srgb,#db2777 13%,var(--card))}
+.ico{width:28px;height:28px;border-radius:8px;display:block;margin:0 auto}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="ucl-images.js"></script>
+<script>
+const URL_='https://azgcdenovlfkuvlveikg.supabase.co',KEY='sb_publishable_oM1VkDKoZasnoC82rFCtmw_XTf8upk2';
+const sb=supabase.createClient(URL_,KEY);
+const $=s=>document.querySelector(s),val=i=>(($('#'+i)||{}).value||'').trim(),dg=s=>String(s).replace(/\D/g,'');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=n=>Number(n||0).toLocaleString('fr-FR')+' F',D=d=>new Date(d).toLocaleDateString('fr-FR');
+const CATS=['Pagnes','Vêtements','Chaussures','Écouteurs et accessoires','Téléphonie','Alimentation','Mode et beauté','Guides PDF','Autre'];
+const BASE=location.origin+location.pathname,qp=new URLSearchParams(location.search),B=qp.get('b'),PID=qp.get('p'),BUY=qp.get('buy'),ORD=qp.get('order'),CAT=qp.get('c');
+let me=null,prof=null,shop=null,tab='prod',step=1,dr={},PUB=null,pay=null,bstep=1,afterR=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+const Q=async p=>{const r=await p;if(r.error){toast(r.error.message);return[]}return r.data||[]};
+function cp(v){const t=String(v),f=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copié ✅')}catch(e){toast('Copie impossible')}a.remove()};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('Copié ✅')).catch(f);else f()}
+const shrink=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,1200/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(res,'image/jpeg',.8)};i.src=r.result};r.readAsDataURL(f)});
+const hero=(t,p)=>`<div class="hero"><h1>${t}</h1><p>${p||''}</p></div>`;
+const slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'boutique';
+const loop=(items,cls)=>{if(!items.length)return'';let l=items;while(l.length<5)l=l.concat(items);return `<div class="slide"><div class="track ${cls||''}" style="animation-duration:${l.length*4}s">${l.concat(l).join('')}</div></div>`};
+const prodSlider=l=>loop(l.filter(p=>(p.images||[])[0]).slice(0,12).map(p=>`<a href="?b=${esc(PUB.sh.slug)}&p=${p.id}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}"><span>${esc(p.name)} · ${F(p.price)}</span></a>`));
+const promos=()=>loop((window.PROMO||[]).map(x=>`<a aria-hidden="true"><img src="${x}" alt=""></a>`),'promo');
+const ic=(k,alt)=>window.ICONS&&ICONS[k]?`<img class="ico" src="${ICONS[k]}" alt="">`:alt;
+let turn;
+async function R(){clearInterval(turn);let h;try{h=ORD?await orderPage():B?await pubShop():await manage()}catch(e){h=hero('Erreur','')+`<div class="card">${esc(e.message)}</div>`}
+$('#app').innerHTML=h;window.scrollTo(0,0);if(afterR){const f=afterR;afterR=null;f()}}
+async function init(){const{data}=await sb.auth.getSession();if(data.session){me=data.session.user;const r=await sb.from('profiles').select('*').eq('id',me.id).single();prof=r.data}R()}
+/* ---------- VENDEUR ---------- */
+async function mkShop(o){let s=slug(o.name),n=0;
+while(true){const x=await sb.from('shops').select('id').eq('slug',s).maybeSingle();if(!x.data)break;s=slug(o.name)+'-'+Math.random().toString(36).slice(2,5);if(++n>5)break}
+const{data,error}=await sb.from('shops').insert({owner_id:me.id,slug:s,name:o.name,description:o.description,whatsapp:dg(o.whatsapp||'')}).select().single();
+if(error){toast(error.message);return null}return data}
+async function createShop(){const n=val('sn'),w=dg(val('sw'));if(!n)return toast('Donnez un nom à votre boutique');if(w.length<8)return toast('Indiquez votre numéro WhatsApp');
+if(await mkShop({name:n,description:val('sd'),whatsapp:w}))R()}
+async function manage(){
+if(!me)return hero('Ma boutique','')+`<div class="card"><p>Connectez-vous pour gérer votre boutique.</p><a class="btn w" href="index.html">Aller à la connexion</a></div>`;
+const adm=prof&&prof.role==='admin';
+if(!prof||(prof.role!=='admin'&&prof.role!=='client'))return hero('Ma boutique','')+`<div class="card">Cet espace est réservé aux vendeurs.<br><br><a class="btn" href="index.html">Retour</a></div>`;
+if(!adm&&Date.now()>new Date(prof.expires_at))return hero('Abonnement expiré','')+`<div class="card">Renouvelez votre abonnement pour retrouver votre boutique.<br><br><a class="btn" href="index.html">Renouveler</a></div>`;
+shop=(await Q(sb.from('shops').select('*').eq('owner_id',me.id)))[0];
+if(!shop&&adm)shop=await mkShop({name:'MARVEL GROUP',description:'Boutique officielle de MARVEL GROUP',whatsapp:''});
+if(!shop)return hero('Créer ma boutique','Quelques informations suffisent')+`<div class="card"><label>Nom de la boutique</label><input id="sn"><label>Description</label><textarea id="sd" rows="3"></textarea><label>Numéro WhatsApp (pour les commandes)</label><input id="sw" type="tel"><button class="w" onclick="createShop()">Créer ma boutique</button><p class="mut"><a href="index.html">← Retour à l’accueil</a></p></div>`;
+const link=BASE+'?b='+shop.slug;
+const head=hero(esc(shop.name),'Ma boutique')+`<div class="card row sp"><a class="btn" style="background:var(--bg);color:var(--tx);border:1px solid var(--bd)" href="index.html">← Accueil</a><span class="row"><a class="btn" href="${link}" target="_blank" rel="noopener">Voir ma boutique</a><button class="g s" onclick="cp('${link}')">Copier le lien</button></span></div>`;
+const n=[['prod','📦','Produits'],['add','➕','Ajouter'],['id','🪪','Mon identité'],['tx','💰','Transactions'],['ms','✉️','Messages']];
+const nav=`<nav>${n.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';step=${k==='add'?1:1};if('${k}'!=='add')dr={};R()"><i>${ic({prod:'product',add:'assistant',id:'service',tx:'sales',ms:'content'}[k],i)}</i>${l}</button>`).join('')}</nav>`;
+let b='';
+if(tab==='prod'){const p=await Q(sb.from('products').select('*').eq('shop_id',shop.id).order('created_at',{ascending:false}));
+const cats=[...new Set(p.map(x=>x.category))];
+b=`<button class="w" style="margin-bottom:12px" onclick="tab='add';step=1;dr={};R()">＋ Ajouter un produit</button>`+(cats.map(c=>`<h2>${esc(c)}</h2>`+p.filter(x=>x.category===c).map(x=>`<div class="card"><div class="row" style="flex-wrap:nowrap"><img class="thumb" src="${esc((x.images||[])[0]||'')}"><div style="flex:1"><b>${esc(x.name)}</b><div class="price">${F(x.price)}</div><span class="tag">${x.kind==='pdf'?'PDF':'Physique'}</span> <span class="tag ${x.status==='published'?'t-ok':'t-w'}">${x.status==='published'?'Publié':'Brouillon'}</span></div></div><div class="row" style="margin-top:8px"><button class="s ${x.status==='published'?'g':'ok'}" onclick="togP('${x.id}','${x.status}')">${x.status==='published'?'Retirer':'Publier'}</button><button class="s g" onclick="editP('${x.id}')">Modifier</button><button class="s g" onclick="cp('${link}&p=${x.id}')">Lien</button><button class="s bad" onclick="delP('${x.id}')">Supprimer</button></div></div>`).join('')).join('')||'<p class="mut">Aucun produit pour le moment.</p>');}
+if(tab==='add')b=addTab();
+if(tab==='id'){const pp=(await Q(sb.from('payment_profiles').select('*').eq('owner_id',me.id)))[0]||{};
+b=`<div class="card"><h2>Mon identité</h2><p class="mut">Ces informations sont montrées à vos acheteurs pour qu’ils vous paient.</p><label>Numéro T-Money</label><input id="tn" type="tel" value="${esc(pp.tmoney_number)}"><label>Titulaire du compte T-Money</label><input id="th" value="${esc(pp.tmoney_holder)}"><label>Numéro Moov</label><input id="mn" type="tel" value="${esc(pp.moov_number)}"><label>Titulaire du compte Moov</label><input id="mh" value="${esc(pp.moov_holder)}"><label>Numéro WhatsApp (commandes)</label><input id="wa" type="tel" value="${esc(shop.whatsapp)}"><button class="w" onclick="saveId()">Enregistrer</button></div>`}
+if(tab==='tx'){const o=await Q(sb.from('shop_orders').select('*,product:products(name)').eq('shop_id',shop.id).order('created_at',{ascending:false}));
+const tot=o.filter(x=>x.status==='paid').reduce((a,x)=>a+Number(x.amount||0),0);
+b=`<div class="card">Total encaissé : <b class="price">${F(tot)}</b><div class="mut">${o.filter(x=>x.status==='paid').length} vente(s) confirmée(s)</div></div>`+(o.map(x=>`<div class="card"><div class="row sp"><b>${esc((x.product||{}).name||'Produit supprimé')}</b><span class="tag ${x.status==='paid'?'t-ok':x.status==='rejected'?'t-bad':'t-w'}">${{paid:'Payé',rejected:'Refusé',pending:'À confirmer'}[x.status]}</span></div><div class="mut">${F(x.amount)} · ${x.operator==='moov'?'Moov':'T-Money'} · de ${esc(x.buyer_phone)} (${esc(x.buyer_holder)}) · Réf. ${esc(x.tx_ref)} · ${D(x.created_at)}</div>${x.status==='pending'?`<div class="row" style="margin-top:8px"><button class="s ok" onclick="setOrd('${x.id}','paid')">Confirmer le paiement</button><button class="s bad" onclick="setOrd('${x.id}','rejected')">Refuser</button></div>`:''}</div>`).join('')||'<p class="mut">Aucune transaction.</p>')}
+if(tab==='ms'){const m=await Q(sb.from('shop_messages').select('*').eq('shop_id',shop.id).order('created_at',{ascending:false}));
+b=`<h2>Messages des visiteurs</h2>`+(m.map(x=>`<div class="card"><div class="row sp"><b>${esc(x.name||'Visiteur')}</b><span class="mut">${D(x.created_at)}</span></div><div class="mut">${esc(x.contact)}</div><p style="white-space:pre-wrap">${esc(x.message)}</p>${x.is_read?'':`<button class="s g" onclick="readM('${x.id}')">Marquer comme lu</button>`}</div>`).join('')||'<p class="mut">Aucun message.</p>')}
+return head+(tab==='prod'?promos():'')+b+nav}
+async function saveId(){const t={owner_id:me.id,tmoney_number:dg(val('tn')),tmoney_holder:val('th'),moov_number:dg(val('mn')),moov_holder:val('mh'),updated_at:new Date().toISOString()};
+if(!t.tmoney_number&&!t.moov_number)return toast('Indiquez au moins un numéro');
+if((t.tmoney_number&&!t.tmoney_holder)||(t.moov_number&&!t.moov_holder))return toast('Indiquez le titulaire de chaque compte');
+const a=await sb.from('payment_profiles').upsert(t);if(a.error)return toast(a.error.message);
+const w=await sb.from('shops').update({whatsapp:dg(val('wa'))}).eq('id',shop.id);if(w.error)return toast(w.error.message);
+toast('Enregistré ✅');tab='tx';R()}
+async function setOrd(i,s){const{error}=await sb.from('shop_orders').update({status:s,paid_at:s==='paid'?new Date().toISOString():null}).eq('id',i);if(error)return toast(error.message);toast(s==='paid'?'Paiement confirmé ✅':'Refusé');R()}
+async function readM(i){await sb.from('shop_messages').update({is_read:true}).eq('id',i);R()}
+async function togP(i,s){const{error}=await sb.from('products').update({status:s==='published'?'draft':'published'}).eq('id',i);if(error)return toast(error.message);R()}
+async function delP(i){if(!confirm('Supprimer ce produit ?'))return;const{error}=await sb.from('products').delete().eq('id',i);if(error)return toast(error.message);R()}
+async function editP(i){const[p]=await Q(sb.from('products').select('*').eq('id',i));if(!p)return;dr={id:p.id,kind:p.kind,name:p.name,category:p.category,price:p.price,desc:p.description,stock:p.stock,images:p.images||[],files:[],pdf:null,file_path:p.file_path};tab='add';step=2;R()}
+/* --- ajout de produit (3 étapes) --- */
+function addTab(){
+const bar=`<div class="mut" style="margin-bottom:8px">Étape ${step} sur 3</div>`;
+if(step===1)return bar+`<h2>Que voulez-vous vendre ?</h2><div class="opt" onclick="dr={kind:'pdf',category:'Guides PDF',images:[],files:[]};step=2;R()"><b>📄 Un produit PDF</b><div class="mut">Guide, formation, modèle… livré en téléchargement après paiement.</div></div><div class="opt" onclick="dr={kind:'physical',category:'Pagnes',images:[],files:[]};step=2;R()"><b>📦 Un produit à livrer</b><div class="mut">Pagnes, vêtements, chaussures, écouteurs… commandé par WhatsApp.</div></div>`;
+if(step===2){const cur=dr.category,isOther=!CATS.includes(cur)||cur==='Autre';
+return bar+`<div class="card"><h2>${dr.kind==='pdf'?'Produit PDF':'Produit à livrer'}</h2><label>Nom du produit</label><input id="pn" value="${esc(dr.name)}"><label>Catégorie</label><select id="pc" onchange="$('#pco').style.display=this.value==='Autre'?'block':'none'">${CATS.map(c=>`<option ${(CATS.includes(cur)?cur:'Autre')===c?'selected':''}>${c}</option>`).join('')}</select><input id="pco" placeholder="Précisez la catégorie" value="${CATS.includes(cur)?'':esc(cur)}" style="display:${isOther?'block':'none'}"><label>Prix (F)</label><input id="pp" type="number" min="0" value="${esc(dr.price||'')}"><label>Description complète</label><textarea id="pd" rows="5">${esc(dr.desc)}</textarea>${dr.kind==='physical'?`<label>Quantité en stock</label><input id="ps" type="number" min="0" value="${esc(dr.stock||1)}">`:''}<label>Photos du produit (jusqu’à 5)</label><input id="pi" type="file" accept="image/*" multiple><div class="mut">${(dr.images||[]).length+(dr.files||[]).length} photo(s) déjà choisie(s)${dr.images&&dr.images.length?' <a href="#" onclick="dr.images=[];R();return false">tout retirer</a>':''}</div>${dr.kind==='pdf'?`<label style="margin-top:10px;display:block">Fichier PDF à vendre</label><input id="pf" type="file" accept="application/pdf"><div class="mut">${dr.pdf?esc(dr.pdf.name):dr.file_path?'Un fichier est déjà enregistré':'Aucun fichier choisi'}</div>`:''}<div class="row" style="margin-top:10px"><button class="g" onclick="step=1;R()">Retour</button><button style="flex:1" onclick="toRecap()">Suivant</button></div></div>`}
+const img=(dr.files&&dr.files[0])?URL.createObjectURL(dr.files[0]):(dr.images||[])[0]||'';
+return bar+`<div class="card"><h2>Récapitulatif</h2>${img?`<img class="main" src="${esc(img)}">`:''}<h3 style="margin-top:10px">${esc(dr.name)}</h3><div class="price">${F(dr.price)}</div><div class="mut">${esc(dr.category)} · ${dr.kind==='pdf'?'PDF':'Produit à livrer'}${dr.kind==='physical'?' · stock '+esc(dr.stock):''}</div><p style="white-space:pre-wrap">${esc(dr.desc)}</p><div class="row"><button class="g" onclick="step=2;R()">Modifier</button><button class="g" onclick="saveP('draft')">Brouillon</button><button class="ok" style="flex:1" onclick="saveP('published')">Publier dans ma boutique</button></div></div>`}
+function toRecap(){const n=val('pn'),pr=Number(val('pp')),d=val('pd');let c=val('pc');if(c==='Autre')c=val('pco')||'Autre';
+const fs=[...($('#pi').files||[])];dr.files=(dr.files||[]).concat(fs).slice(0,5-(dr.images||[]).length);
+if(!n)return toast('Indiquez le nom du produit');if(!(pr>0))return toast('Indiquez le prix');if(d.length<10)return toast('Décrivez le produit (au moins une phrase)');
+if(!(dr.images||[]).length&&!dr.files.length)return toast('Ajoutez au moins une photo');
+if(dr.kind==='pdf'){const f=$('#pf').files[0];if(f)dr.pdf=f;if(!dr.pdf&&!dr.file_path)return toast('Ajoutez le fichier PDF')}
+Object.assign(dr,{name:n,price:pr,desc:d,category:c,stock:dr.kind==='physical'?Number(val('ps')||0):0});step=3;R()}
+async function saveP(status){toast('Enregistrement…');
+try{const imgs=[...(dr.images||[])];
+for(const f of dr.files||[]){const b=await shrink(f),p=me.id+'/'+Date.now()+Math.random().toString(36).slice(2,6)+'.jpg';const u=await sb.storage.from('product-images').upload(p,b,{contentType:'image/jpeg'});if(u.error)throw u.error;imgs.push(sb.storage.from('product-images').getPublicUrl(p).data.publicUrl)}
+let fp=dr.file_path||null;
+if(dr.pdf){fp=me.id+'/'+Date.now()+'-'+slug(dr.pdf.name.replace(/\.pdf$/i,''))+'.pdf';const u=await sb.storage.from('product-files').upload(fp,dr.pdf,{contentType:'application/pdf'});if(u.error)throw u.error}
+const row={shop_id:shop.id,owner_id:me.id,kind:dr.kind,name:dr.name,description:dr.desc,price:dr.price,category:dr.category,stock:dr.stock||0,images:imgs,file_path:fp,status};
+const r=dr.id?await sb.from('products').update(row).eq('id',dr.id):await sb.from('products').insert(row);if(r.error)throw r.error;
+toast(status==='published'?'Produit publié ✅':'Brouillon enregistré');dr={};tab='prod';R()}catch(e){toast(e.message||'Erreur')}}
+/* ---------- VITRINE PUBLIQUE ---------- */
+const parseMsg=t=>{const o={};t=String(t||'').replace(/\s+/g,' ');
+const rf=t.match(/(?:ID|R[ée]f(?:[ée]rence)?|Txn|Transaction(?:\s*ID)?|N°)\s*(?:de\s*(?:la\s*)?transaction)?\s*[:#.\-]?\s*([A-Z0-9]{6,})/i);if(rf){o.f_ref=rf[1];t=t.replace(rf[0],' ')}
+const am=t.match(/(\d[\d\s.,]*)\s*(?:F\s?CFA|FCFA|XOF|CFA|F\b)/i);if(am)o.f_am=dg(am[1].replace(/[.,]\d{1,2}$/,''));
+const ph=[...t.matchAll(/(?:\+?228[\s.-]?)?(\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2})/g)].map(m=>dg(m[1])).filter(x=>x.length===8);
+const to=t.match(/(?:au|à|vers|to)\s*(?:le\s*)?(?:\+?228)?\s*(\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2})/i);if(to)o.f_rn=dg(to[1]);else if(ph[1])o.f_rn=ph[1];
+const sn=ph.find(x=>x!==o.f_rn);if(sn)o.f_sn=sn;
+const nm=[...t.matchAll(/\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}\s*\(?\s*([A-ZÀ-Ý][A-ZÀ-Ý' -]{2,40})/g)].map(m=>m[1].trim());if(nm[0]&&o.f_rn)o.f_rh=nm[0];return o};
+const sellerBox=()=>`<details class="card"><summary><b>Laisser un message pour le vendeur</b></summary><label style="display:block;margin-top:8px">Votre nom</label><input id="mn1"><label>Votre contact (téléphone ou e-mail)</label><input id="mc1"><label>Message</label><textarea id="mm1" rows="3" maxlength="2000"></textarea><button class="w" onclick="sendMsg()">Envoyer</button></details>`;
+async function sendMsg(){const m=val('mm1');if(!m)return toast('Écrivez votre message');const{error}=await sb.from('shop_messages').insert({shop_id:PUB.sh.id,name:val('mn1'),contact:val('mc1'),message:m});if(error)return toast(error.message);toast('Message envoyé ✅');['mn1','mc1','mm1'].forEach(i=>$('#'+i).value='')}
+const card=p=>`<a class="pc" href="?b=${esc(PUB.sh.slug)}&p=${p.id}"><img src="${esc((p.images||[])[0]||'')}" alt=""><div class="b"><div class="row sp"><b>${esc(p.name)}</b><span class="price">${F(p.price)}</span></div><div class="clamp">${esc(p.description)}</div><span class="tag" style="margin-top:6px">${p.kind==='pdf'?'PDF':'À livrer'}</span></div></a>`;
+async function pubShop(){
+const sh=(await Q(sb.from('shops').select('*').eq('slug',B)))[0];if(!sh)return hero('Boutique introuvable','')+`<div class="card">Cette boutique n’existe pas.</div>`;
+const pp=(await Q(sb.from('payment_profiles').select('*').eq('owner_id',sh.owner_id)))[0]||{};
+const prods=await Q(sb.from('products').select('*').eq('shop_id',sh.id).eq('status','published').order('created_at',{ascending:false}));
+PUB={sh,pp,prods};const home=`?b=${esc(sh.slug)}`;
+if(PID){const p=prods.find(x=>x.id===PID);if(!p)return hero(esc(sh.name),'')+`<div class="card">Produit introuvable.<br><br><a class="btn" href="${home}">Retour à la boutique</a></div>`;
+return BUY?buyPage(p):productPage(p)}
+const head=hero(esc(sh.name),esc(sh.description||''));
+if(CAT){const l=prods.filter(p=>p.category===CAT);afterR=()=>{$('#q').oninput=()=>{const q=$('#q').value.toLowerCase().trim();$('#grid').innerHTML=l.filter(p=>(p.name+' '+p.description).toLowerCase().includes(q)).map(card).join('')||'<p class="mut">Aucun produit trouvé.</p>'}};
+return head+prodSlider(l)+`<p><a href="${home}">← Toutes les catégories</a></p><h2>${esc(CAT)}</h2><input id="q" type="search" placeholder="Rechercher dans ${esc(CAT)}…"><div id="grid" class="pgrid">${l.map(card).join('')||'<p class="mut">Aucun produit dans cette catégorie.</p>'}</div>`+sellerBox()}
+const cats=[...new Set(prods.map(p=>p.category))];
+return head+prodSlider(prods)+(cats.length?`<h2>Catégories</h2><div class="pgrid" style="margin-bottom:14px">${cats.map(c=>`<a class="cat" href="${home}&c=${encodeURIComponent(c)}"><b>${esc(c)}</b><div class="mut">${prods.filter(p=>p.category===c).length} produit(s)</div></a>`).join('')}</div><h2>Nouveautés</h2><div class="pgrid">${prods.slice(0,6).map(card).join('')}</div>`:'<div class="card">Cette boutique n’a pas encore de produit.</div>')+sellerBox()}
+function productPage(p){const sh=PUB.sh,imgs=p.images||[],link=BASE+`?b=${sh.slug}&p=${p.id}`;
+if(imgs.length>1)afterR=()=>{let i=0;turn=setInterval(()=>{const m=$('#mainimg');if(!m)return clearInterval(turn);i=(i+1)%imgs.length;m.src=imgs[i]},3000)};
+const wa=dg(sh.whatsapp||''),msg=encodeURIComponent('Bonjour, je suis intéressé par « '+p.name+' » ('+link+')');
+return hero(esc(sh.name),'')+`<p><a href="?b=${esc(sh.slug)}&c=${encodeURIComponent(p.category)}">← ${esc(p.category)}</a></p><img id="mainimg" class="main" src="${esc(imgs[0]||'')}"><div class="row" style="margin:8px 0">${imgs.map(u=>`<img class="th" src="${esc(u)}" onclick="clearInterval(turn);$('#mainimg').src='${esc(u)}'">`).join('')}</div><div class="card"><div class="row sp"><h2 style="margin:0">${esc(p.name)}</h2><span class="price" style="font-size:20px">${F(p.price)}</span></div><span class="tag">${p.kind==='pdf'?'Produit PDF':'À livrer'}</span><p style="white-space:pre-wrap">${esc(p.description)}</p>${p.kind==='pdf'?`<a class="btn gold w" href="?b=${esc(sh.slug)}&p=${p.id}&buy=1">Acheter ce produit</a>`:(wa.length>=8?`<a class="btn gold w" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${msg}">Commander sur WhatsApp</a><p class="mut">Vous discutez avec le vendeur, puis vous payez une fois l’accord conclu.</p>`:'<p class="mut">Contactez le vendeur avec le message ci-dessous pour commander.</p>')}</div>`+sellerBox()}
+/* --- achat d’un PDF --- */
+function buyPage(p){const sh=PUB.sh,pp=PUB.pp,back=`?b=${esc(sh.slug)}&p=${p.id}`;
+if(p.kind!=='pdf'){location.href=back;return''}
+if(!pp.tmoney_number&&!pp.moov_number)return hero(esc(sh.name),'')+`<div class="card">Ce vendeur n’a pas encore indiqué ses moyens de paiement.<br><br><a class="btn" href="${back}">Retour</a></div>`;
+if(bstep===1){const line=(l,n,h)=>n?`<div class="pay"><b>${l}</b><div class="row sp" style="margin:6px 0"><span style="font-size:18px">${esc(n)}</span><button class="s g" onclick="cp('${esc(n)}')">Copier</button></div><div class="mut">Titulaire : ${esc(h)}</div></div>`:'';
+return hero('Acheter ce produit',esc(sh.name))+`<div class="card"><div class="row sp"><b>${esc(p.name)}</b><b class="price">${F(p.price)}</b></div>${line('T-Money',pp.tmoney_number,pp.tmoney_holder)}${line('Moov',pp.moov_number,pp.moov_holder)}</div><div class="card"><h3>Votre paiement</h3><label>Vous payez avec</label><select id="bo">${pp.tmoney_number?'<option value="tmoney">T-Money</option>':''}${pp.moov_number?'<option value="moov">Moov</option>':''}</select><label>Votre numéro (celui qui envoie l’argent)</label><input id="bp" type="tel"><label>Titulaire de ce compte</label><input id="bh"><button class="w" onclick="buyNext('${p.id}')">Suivant</button><a class="btn g w" style="margin-top:8px" href="${back}">Retour</a></div>`}
+return hero('Confirmation du paiement',esc(p.name)+' · '+F(p.price))+`<div class="card"><label>Collez ici le message reçu après le paiement</label><textarea id="pm" rows="4"></textarea><button class="s" onclick="analyze()">Analyser le message</button><p class="mut">Les cases se remplissent seules ; corrigez-les si besoin. ✅ quand l’information est bonne, ❌ sinon.</p>${[['f_sn','Numéro de celui qui a envoyé'],['f_sh','Titulaire du compte qui a envoyé'],['f_rn','Numéro qui a reçu'],['f_rh','Titulaire du compte qui a reçu'],['f_am','Montant envoyé (F)'],['f_ref','Référence de la transaction']].map(([id,l])=>`<label>${l}</label><div class="row" style="flex-wrap:nowrap"><input id="${id}" oninput="chk()" style="margin:4px 0 10px"><b id="c_${id}" style="font-size:20px;width:28px;text-align:center"></b></div>`).join('')}<button id="pdone" class="w" disabled onclick="finishBuy('${p.id}')" style="background:var(--bd);color:var(--mut)">J’ai terminé le paiement</button><button class="g w" style="margin-top:8px" onclick="bstep=1;R()">Retour</button></div>`}
+function buyNext(pid){const op=val('bo'),ph=dg(val('bp')),ho=val('bh');if(ph.length<8)return toast('Indiquez votre numéro');if(ho.length<3)return toast('Indiquez le titulaire du compte');
+const p=PUB.prods.find(x=>x.id===pid),pp=PUB.pp;pay={price:Number(p.price),op,phone:ph,holder:ho,exp:{num:op==='moov'?pp.moov_number:pp.tmoney_number,holder:op==='moov'?pp.moov_holder:pp.tmoney_holder}};bstep=2;R()}
+function analyze(){const t=val('pm');if(t.length<10)return toast('Collez le message de paiement');const o=parseMsg(t);Object.entries(o).forEach(([k,v])=>{const e=$('#'+k);if(e)e.value=v});chk();toast(Object.keys(o).length?'Message analysé : vérifiez les cases':'Lecture impossible : remplissez les cases')}
+function chk(){const P=pay,E=pay.exp,n8=s=>dg(s).slice(-8),nm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const same=(a,b)=>{a=nm(a);b=nm(b);return a.length>2&&b.length>2&&(a===b||a.includes(b)||b.includes(a))};
+const r={f_sn:n8(val('f_sn')).length===8&&n8(val('f_sn'))===n8(P.phone),f_sh:same(val('f_sh'),P.holder),f_rn:n8(E.num).length===8&&n8(val('f_rn'))===n8(E.num),f_rh:E.holder?same(val('f_rh'),E.holder):val('f_rh').length>2,f_am:Number(dg(val('f_am')))===P.price,f_ref:/^[A-Za-z0-9.\-]{6,}$/.test(val('f_ref'))};
+let all=true;for(const k in r){const e=$('#c_'+k);if(e)e.textContent=val(k)?(r[k]?'✅':'❌'):'';if(!r[k])all=false}
+const b=$('#pdone');if(b){b.disabled=!all;b.style.background=all?'var(--ok)':'var(--bd)';b.style.color=all?'#fff':'var(--mut)'}return all}
+async function finishBuy(pid){if(!chk())return toast('Vérifiez les informations');const id=crypto.randomUUID();
+const{error}=await sb.from('shop_orders').insert({id,shop_id:PUB.sh.id,product_id:pid,amount:pay.price,operator:pay.op,buyer_phone:val('f_sn'),buyer_holder:val('f_sh'),tx_ref:val('f_ref'),raw_message:val('pm'),extracted:{rn:val('f_rn'),rh:val('f_rh'),am:val('f_am')},status:'pending'});
+if(error)return toast(/duplicate|unique/i.test(error.message)?'Cette transaction a déjà été utilisée':error.message);
+location.href='?order='+id}
+/* --- suivi de commande et téléchargement --- */
+async function SA(b){const r=await fetch(URL_+'/functions/v1/shop-api',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b)});const j=await r.json().catch(()=>({error:'Réponse invalide'}));if(!r.ok||j.error)throw new Error(j.error||'Erreur '+r.status);return j}
+async function orderPage(){let o;try{o=await SA({action:'status',order_id:ORD})}catch(e){return hero('Ma commande','')+`<div class="card">${esc(e.message)}</div>`}
+if(o.status==='pending'){setTimeout(R,8000);return hero('Ma commande',esc(o.product))+`<div class="card"><h3>⏳ En attente de confirmation du vendeur</h3><p>Dès que le vendeur confirme la réception de votre paiement, le bouton de téléchargement apparaît ici. Gardez cette page ouverte ou enregistrez son adresse.</p><div class="mut">${esc(location.href)}</div></div>`}
+if(o.status==='rejected')return hero('Ma commande',esc(o.product))+`<div class="card"><h3>Paiement non confirmé</h3><p>Le vendeur n’a pas pu confirmer ce paiement. Contactez-le depuis sa boutique.</p></div>`;
+return hero('Paiement confirmé ✅',esc(o.product))+`<div class="card"><p>Merci pour votre achat.</p><button class="ok w" onclick="dl()">Télécharger mon produit</button></div>`}
+async function dl(){try{const j=await SA({action:'download',order_id:ORD});location.href=j.url}catch(e){toast(e.message)}}
+init();
+</script></body></html>
