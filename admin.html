@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>UCL MARKET PLACE – Tableau de bord</title>
+<style>
+:root{--bg:#f1f3f9;--sf:#fff;--ink:#121a33;--mut:#5d6585;--pri:#3b36e0;--on:#fff;--hi:#ffd23f;--ln:#d9ddee;--ok:#12805c;--wa:#9a6700;--err:#c0262d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1224;--sf:#1a1e3a;--ink:#eef0ff;--mut:#a0a7cc;--pri:#8b87ff;--on:#10122a;--ln:#2b3060;--ok:#4fd1a1;--wa:#ffd23f;--err:#ff7b80;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:var(--bg);border-bottom:1px solid var(--ln)}
+.logo{background:var(--ink);color:var(--bg);font-weight:800;letter-spacing:.04em;padding:4px 14px;border-radius:9px}.top b{flex:1}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.g .card{margin:0}.n{font-size:28px;font-weight:800}.mut,.note{color:var(--mut)}.note{font-size:13px}
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tabs button{flex:1;font:inherit;font-weight:600;padding:10px 4px;border-radius:10px;border:1px solid var(--ln);background:none;color:var(--ink)}.tabs .on{background:var(--ink);color:var(--bg)}
+button,.b{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:var(--pri);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+.b.s{background:none;color:var(--ink);border:1px solid var(--ln)}.b.r{background:var(--err);color:#fff}
+input,select{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.st{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.activé{color:var(--ok)}.essai{color:var(--pri)}.expiré,.désactivé{color:var(--err)}.attente{color:var(--wa)}
+.h{display:flex;gap:8px;align-items:center;justify-content:space-between}.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.msg{background:var(--bg);border-radius:10px;padding:10px;white-space:pre-wrap;margin:8px 0;font-size:14px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:14px}.ov img{max-width:100%;max-height:90vh;border-radius:10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="login" class="hide"><main style="text-align:center"><div class="logo" style="display:inline-block;font-size:22px;margin:30px 0 14px">UCL MARKET PLACE</div><div class="card" style="text-align:left"><p class="mut">Accès réservé à l’administrateur.</p><input id="k" type="password" placeholder="Clé d’accès" autocomplete="current-password"><input id="code" class="hide" inputmode="numeric" placeholder="Code à 6 chiffres (double authentification)" style="margin-top:8px" autocomplete="one-time-code"><div class="r"><button id="go">Entrer</button></div><p id="err" class="note" style="color:var(--err)"></p></div></main></div>
+<div id="app" class="hide"><header class="top"><div class="logo">UCL MARKET PLACE</div><b>Tableau de bord</b><button class="b s" id="rf">↻</button><button class="b s" id="out">Quitter</button></header><main><div class="tabs" id="tabs"></div><div id="c"></div></main></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fcfa=n=>Number(n||0).toLocaleString('fr-FR')+' FCFA',dt=t=>t?new Date(t).toLocaleDateString('fr-FR'):'—',dtt=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const ymd=ms=>new Date(ms).toISOString().slice(0,10),plus=d=>ymd(Date.now()+d*864e5);
+let key='',tab='sum',O={},U=[],Pm=[],q='',open=null;try{key=sessionStorage.getItem('luc_key')||''}catch(e){}
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-admin-token':key},body:body&&JSON.stringify(body)});if(r.status===403){out();throw 0}return r}
+function out(){key='';try{sessionStorage.removeItem('luc_key')}catch(e){}$('#app').classList.add('hide');$('#login').classList.remove('hide')}
+async function load(){O=await(await api('/api/admin/overview')).json();U=await(await api('/api/admin/users')).json();Pm=await(await api('/api/admin/payments')).json();$('#login').classList.add('hide');$('#app').classList.remove('hide');draw()}
+const lab={active:'Activé',trial:'Essai',expired:'Expiré',blocked:'Désactivé'},cls={active:'activé',trial:'essai',expired:'expiré',blocked:'désactivé'};
+function draw(){const pend=Pm.filter(p=>p.status==='pending').length;
+ $('#tabs').innerHTML=[['sum','Résumé'],['usr','Utilisateurs ('+U.length+')'],['msg','Messages'+(pend?' 🔴'+pend:'')],['tools','Outils']].map(([a,l])=>`<button class="${tab===a?'on':''}" data-t="${a}">${l}</button>`).join('');
+ $('#c').innerHTML=tab==='sum'?sum():tab==='usr'?usr():tab==='msg'?msg():tools()}
+const kp=(n,l)=>`<div class="card"><div class="n">${n}</div><div class="note">${l}</div></div>`;
+const warn=()=>[!O.persistent&&'⚠️ Les données s’effacent à chaque mise à jour du site (pas de disque persistant). Faites des sauvegardes dans l’onglet Outils.',!O.tfa&&'⚠️ La double authentification n’est pas activée (onglet Outils).',!O.mail&&'ℹ️ L’alerte par e-mail n’est pas configurée.'].filter(Boolean).map(t=>`<div class="card note">${t}</div>`).join('');
+const sum=()=>warn()+sum0();
+const sum0=()=>`<div class="g">${kp(fcfa(O.revenue),'Gains confirmés ('+O.approved+' paiements)')}${kp(O.pending,'Messages en attente')}${kp(O.users,'Utilisateurs')}${kp(O.online,'En ligne maintenant')}${kp(O.active,'Comptes activés')}${kp(O.trial,'En essai')}${kp(O.expired+O.blocked,'Bloqués ou expirés')}${kp(O.videos_today,'Vidéos créées aujourd’hui')}${kp(O.ai_today,'Animations IA aujourd’hui')}</div>`;
+const act=(u)=>`<span class="st ${cls[u.state]}">${lab[u.state]}</span>`;
+function usr(){const f=U.filter(u=>!q||`${u.nom} ${u.boutique} ${u.whatsapp}`.toLowerCase().includes(q.toLowerCase()));
+ return `<input id="q" placeholder="Rechercher un nom, une boutique, un numéro" value="${esc(q)}" style="margin-bottom:12px">`+f.map(u=>`<div class="card"><div class="h"><b>${esc(u.nom)}</b>${act(u)}</div><div class="note">${esc(u.boutique)} · ${u.last_seen&&Date.now()-u.last_seen<3e5?'🟢 en ligne':'vu '+dt(u.last_seen)}</div>
+<p style="margin:8px 0"><a href="https://wa.me/228${esc(u.whatsapp)}" target="_blank" rel="noopener">WhatsApp ${esc(u.whatsapp)}</a><br><span class="note">TikTok ${esc(u.tiktok||'—')} · Facebook ${esc(u.facebook||'—')} · Instagram ${esc(u.instagram||'—')}</span></p>
+<div class="note">Inscrit le ${dt(u.created)} · ${u.state==='active'?'Activé jusqu’au '+dt(u.active_until)+' ('+u.vpd+'/jour)':'Essai jusqu’au '+dt(u.trial_ends)} · Vidéos : ${u.videos_today} aujourd’hui, ${u.videos_total} en tout</div>
+<div class="r"><button data-a="op" data-id="${u.id}">Activer</button><button class="b r" data-a="de" data-id="${u.id}">Désactiver</button><button class="b s" data-a="pw" data-id="${u.id}">Définir le mot de passe</button><button class="b s" data-a="rm" data-id="${u.id}">Supprimer</button></div>
+${open===u.id?`<div class="r"><div style="flex:1"><label class="note">Date d’expiration</label><input id="d${u.id}" type="date" value="${plus(30)}"></div><div style="flex:1"><label class="note">Contenus par jour</label><input id="v${u.id}" type="number" min="1" max="50" value="${u.vpd||10}"></div><button data-a="ac" data-id="${u.id}" style="align-self:end">Valider</button></div>`:''}</div>`).join('')||'<div class="card">Aucun utilisateur.</div>'}
+const tools=()=>`<div class="card"><b>Sauvegarde</b><p class="note">Téléchargez régulièrement une sauvegarde de tous les comptes et paiements. Elle contient des données personnelles et des photos : gardez-la privée.</p><div class="r"><button data-a="bk">Télécharger la sauvegarde</button><label class="b s">Restaurer<input type="file" id="rs" accept=".json,application/json" hidden></label></div></div><div class="card"><b>Double authentification</b><p class="note">${O.tfa?'✅ Activée : la connexion demande un code à 6 chiffres.':'Non activée. Générez un secret, ajoutez-le dans une application d’authentification, puis dans Render.'}</p><div class="r"><button class="b s" data-a="tf">Générer un secret</button></div></div>`;
+function sheet(html){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="card" style="max-width:420px;width:100%">${html}<div class="r"><button class="b s" id="cl">Fermer</button></div></div>`;document.body.append(o);o.querySelector('#cl').onclick=()=>o.remove()}
+function msg(){return Pm.map(p=>`<div class="card"><div class="h"><b>${esc(p.nom||'')} · ${esc(p.boutique||'')}</b><span class="st ${p.status==='pending'?'attente':p.status==='approved'?'activé':'désactivé'}">${p.status==='pending'?'En attente':p.status==='approved'?'Activé':'Refusé'}</span></div>
+<div class="note">${dtt(p.created)} · WhatsApp ${esc(p.phone)} · Offre ${p.days===7?'semaine':'mois'}, ${p.vpd}/jour · <b>${fcfa(p.amount)}</b></div>
+<div class="msg">${esc(p.message)}</div>
+<div class="r">${p.has_selfie?`<button class="b s" data-a="im" data-id="${p.id}" data-w="selfie">Sa photo</button>`:''}${p.has_card?`<button class="b s" data-a="im" data-id="${p.id}" data-w="card">Sa carte</button>`:''}</div>
+${p.status==='pending'?`<p class="note">Vérifiez dans votre application T-Money ou Moov que ${fcfa(p.amount)} sont bien arrivés depuis le ${esc(p.phone)} ou le nom indiqué.</p><label class="note">Nouvelle date d’expiration</label><input id="u${p.id}" type="date" value="${plus(p.days)}"><div class="r"><button data-a="ok" data-id="${p.id}">Approuver et activer</button></div><div class="r"><input id="n${p.id}" placeholder="Motif du refus" style="flex:1"><button class="b r" data-a="no" data-id="${p.id}">Refuser</button></div>`:(p.note?`<p class="note">Motif : ${esc(p.note)}</p>`:'')}</div>`).join('')||'<div class="card">Aucun message reçu.</div>'}
+document.addEventListener('click',async e=>{const t=e.target;
+ if(t.dataset.t){tab=t.dataset.t;draw();return}
+ const a=t.dataset.a,id=+t.dataset.id;if(!a)return;
+ try{if(a==='op'){open=open===id?null:id;draw()}
+ else if(a==='ac'){const r=await api(`/api/admin/users/${id}/activate`,{until:$('#d'+id).value,vpd:+$('#v'+id).value});if(!(await r.json()).ok)alert('Date invalide');open=null;await load()}
+ else if(a==='de'){if(confirm('Désactiver ce compte ?')){await api(`/api/admin/users/${id}/deactivate`,{});await load()}}
+ else if(a==='ok'){if(confirm('Approuver et activer ce compte ?')){const r=await api(`/api/admin/payments/${id}/approve`,{until:$('#u'+id).value});if(!r.ok){alert((await r.json()).erreur||'Erreur');return}await load()}}
+ else if(a==='no'){await api(`/api/admin/payments/${id}/reject`,{note:$('#n'+id).value});await load()}
+ else if(a==='pw'){const u=U.find(x=>x.id===id);sheet(`<b>Mot de passe de ${esc(u.nom)}</b><p class="note">10 caractères minimum, avec des lettres et des chiffres. Un mot de passe différent pour chaque personne.</p><input id="np" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nouveau mot de passe"><p class="note" id="pe" style="color:var(--err)"></p><div class="r"><button data-a="sp" data-id="${id}">Enregistrer</button></div>`)}
+ else if(a==='sp'){const pw=$('#np').value,r=await api(`/api/admin/users/${id}/reset-password`,{password:pw}),j=await r.json(),u=U.find(x=>x.id===id);if(!j.ok){$('#pe').textContent=j.erreur||'Erreur';return}t.closest('.ov').remove();sheet(`<b>Mot de passe enregistré</b><p class="note">Transmettez-le uniquement à la personne concernée.</p><a class="b" target="_blank" rel="noopener" href="https://wa.me/228${esc(u.whatsapp)}?text=${encodeURIComponent('Votre nouveau mot de passe UCL MARKET PLACE : '+pw+' . Changez-le dans Réglages.')}">Envoyer par WhatsApp</a>`)}
+ else if(a==='rm'){if(confirm('Supprimer définitivement ce compte et toutes ses données ?')&&confirm('Dernière confirmation : suppression irréversible.')){await api(`/api/admin/users/${id}/delete`,{});await load()}}
+ else if(a==='bk'){const r=await api('/api/admin/export'),b=await r.blob(),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='ucl-sauvegarde-'+ymd(Date.now())+'.json';l.click()}
+ else if(a==='tf'){const j=await(await api('/api/admin/2fa-setup')).json();sheet(`<b>Votre secret</b><p class="n" style="font-size:18px;word-break:break-all">${esc(j.secret)}</p><p class="note">1. Dans Google Authenticator (ou équivalent), ajoutez un compte avec « Saisir une clé de configuration », nom UCL MARKET PLACE, clé ci-dessus.<br>2. Dans Render, ajoutez la variable ADMIN_TOTP_SECRET avec ce secret, puis redéployez.<br>3. Notez-le aussi dans un endroit privé : sans lui, vous ne pourrez plus entrer.</p>`)}
+ else if(a==='im'){const r=await api(`/api/admin/payments/${id}/img/${t.dataset.w}`);if(!r.ok)return alert('Photo supprimée ou absente');const u=URL.createObjectURL(await r.blob()),o=document.createElement('div');o.className='ov';o.innerHTML=`<img src="${u}" alt="">`;o.onclick=()=>{o.remove();URL.revokeObjectURL(u)};document.body.append(o)}}catch(x){}});
+document.addEventListener('change',async e=>{if(e.target.id!=='rs'||!e.target.files[0])return;if(!confirm('Restaurer cette sauvegarde ? Les données du fichier remplacent celles qui portent le même numéro.'))return;try{const r=await api('/api/admin/import',JSON.parse(await e.target.files[0].text()));alert(r.ok?'Sauvegarde restaurée.':'Fichier invalide.');await load()}catch(x){alert('Fichier invalide.')}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;draw();const n=$('#q');n.focus();n.setSelectionRange(p,p)}});
+async function enter(){const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:$('#k').value.trim(),code:$('#code').value})});if(!r.ok){$('#err').textContent='Clé ou code incorrect';return}key=(await r.json()).token;try{sessionStorage.setItem('luc_key',key)}catch(e){}$('#k').value='';$('#code').value='';$('#err').textContent='';try{await load()}catch(x){}}
+fetch('/api/admin/2fa-status').then(r=>r.json()).then(j=>j.required&&$('#code').classList.remove('hide')).catch(()=>{});
+$('#go').onclick=enter;$('#k').onkeydown=e=>{if(e.key==='Enter')enter()};$('#out').onclick=out;$('#rf').onclick=()=>load().catch(()=>{});
+setInterval(()=>{if(key&&!document.hidden)load().catch(()=>{})},30000);
+if(key)load().catch(()=>$('#login').classList.remove('hide'));else $('#login').classList.remove('hide');
+</script>
+</body>
+</html>
